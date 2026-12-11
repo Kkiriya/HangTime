@@ -1,0 +1,68 @@
+usecase-beta
+
+actor User("User")
+actor Stripe("Stripe")
+actor Email("Email")
+
+systemBoundary "HangTime"
+    %% Everyone
+    ViewPremadeWorkout("View Premade Workout")
+    ExecutePremadeWorkouts("Execute Premade Workout")
+    CreateAndExecuteWorkout("Create and Immediatly Execute Custom Workout (no saving)")
+
+    %% User
+    CreateAndSaveWorkout("Create and Save a Custom Workout")
+    ExecuteSavedWorkout("Execute User Saved Workout")
+    ConsultWorkoutHistory("Consult Workout History")
+    ConsultProgressStats("Consult varying graphs and infographics about user progress")
+
+    %% Account Based cases
+    Register("Create an account")
+    Login("Login")
+    BuyLifetime("Buy Lifetime Access to Pro")
+    SubscribeToPro("Subscribe to Pro Plan")
+    ManageSubscription("Manage Subscription")
+    ApplyForRefund("Apply For Refund (Only Applies to Lifetime)")
+
+    %% Stripe
+    OnlinePayment("Make an Online Paiment")
+end
+
+%% Visitor
+
+User -- "Visitor" --> ViewPremadeWorkout
+User -- "Visitor" --> ExecutePremadeWorkouts
+User -- "Visitor" --> CreateAndExecuteWorkout
+User -- "Visitor" --> Register
+User -- "Loged Out" --> Login
+
+%% User
+
+User --> ExecuteSavedWorkout
+User --> BuyLifetime
+User --> SubscribeToPro
+User --> ManageSubscription
+User --> ApplyForRefund
+
+%% Free Plan
+
+User -- "Free Plan (Max 5)" --> CreateAndSaveWorkout
+
+
+%% Pro Plan
+
+User -- "Paid Plan (Unlimited)" --> CreateAndSaveWorkout
+User -- "Paid Plan" --> ConsultWorkoutHistory
+User -- "Paid Plan" --> ConsultProgressStats
+
+%% Stripe
+
+BuyLifetime ..>: include OnlinePayment
+SubscribeToPro ..>: include OnlinePayment
+OnlinePayment --> Stripe
+ManageSubscription --> Stripe
+ApplyForRefund --> Stripe
+
+%% Email
+
+OnlinePayment --> Email
